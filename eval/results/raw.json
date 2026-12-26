@@ -1,0 +1,394 @@
+[
+  {
+    "id": "c01",
+    "type_ok": true,
+    "hit": false,
+    "grounded": true,
+    "seconds": 10.213031958999636,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "note-circular-import",
+      "SyntaxError",
+      "ImportError"
+    ]
+  },
+  {
+    "id": "c02",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 11.335205166999913,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "SyntaxError",
+      "note-circular-import",
+      "KeyError"
+    ]
+  },
+  {
+    "id": "c03",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 8.936000291000255,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "note-module-not-found",
+      "note-circular-import",
+      "ModuleNotFoundError"
+    ]
+  },
+  {
+    "id": "c04",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 10.060807041000317,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "note-module-not-found",
+      "note-circular-import",
+      "ModuleNotFoundError"
+    ]
+  },
+  {
+    "id": "c05",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 10.096844249999776,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "note-circular-import",
+      "ImportError",
+      "note-pip-conflict"
+    ]
+  },
+  {
+    "id": "c06",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 8.830703666999852,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "note-circular-import",
+      "note-pip-conflict",
+      "SyntaxError"
+    ]
+  },
+  {
+    "id": "c07",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 9.437042417000157,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "note-none-attribute",
+      "SyntaxError",
+      "note-pip-conflict"
+    ]
+  },
+  {
+    "id": "c08",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 10.103390291000323,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "SyntaxError",
+      "note-none-attribute",
+      "note-circular-import"
+    ]
+  },
+  {
+    "id": "c09",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 10.951489791999848,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "note-index-range",
+      "IndexError",
+      "note-circular-import"
+    ]
+  },
+  {
+    "id": "c10",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 10.655984667000212,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "note-indentation",
+      "IndentationError",
+      "TabError"
+    ]
+  },
+  {
+    "id": "c11",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 8.636334332999922,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "TabError",
+      "note-indentation",
+      "SyntaxError"
+    ]
+  },
+  {
+    "id": "c12",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 11.581495958999767,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "note-encoding",
+      "UnicodeError",
+      "SyntaxError"
+    ]
+  },
+  {
+    "id": "c13",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 11.093198499999744,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "NotADirectoryError",
+      "FileNotFoundError",
+      "note-relative-path"
+    ]
+  },
+  {
+    "id": "c14",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 10.636620041999777,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "note-async-await",
+      "SyntaxError",
+      "UnicodeError"
+    ]
+  },
+  {
+    "id": "c15",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 8.97770087500021,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "note-async-await",
+      "SyntaxError",
+      "langgraph-INVALID_CHAT_HISTORY"
+    ]
+  },
+  {
+    "id": "c16",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 9.995257792000302,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "note-circular-import",
+      "note-pip-conflict",
+      "ImportError"
+    ]
+  },
+  {
+    "id": "c17",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 10.874463000000105,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "RecursionError",
+      "SyntaxError",
+      "note-circular-import"
+    ]
+  },
+  {
+    "id": "c18",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 9.612761625000076,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "ZeroDivisionError",
+      "SyntaxError",
+      "note-circular-import"
+    ]
+  },
+  {
+    "id": "c19",
+    "type_ok": true,
+    "hit": false,
+    "grounded": false,
+    "seconds": 9.433790416999727,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "SyntaxError",
+      "langgraph-INVALID_CHAT_HISTORY",
+      "UnicodeError"
+    ]
+  },
+  {
+    "id": "c20",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 9.982667083000251,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "UnboundLocalError",
+      "SyntaxError",
+      "note-circular-import"
+    ]
+  },
+  {
+    "id": "c21",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 11.089791875000174,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "langgraph-GRAPH_RECURSION_LIMIT",
+      "langgraph-INVALID_CHAT_HISTORY",
+      "langgraph-MISSING_CHECKPOINTER"
+    ]
+  },
+  {
+    "id": "c22",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 11.942772375000004,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "langgraph-GRAPH_RECURSION_LIMIT",
+      "langgraph-INVALID_GRAPH_NODE_RETURN_VALUE",
+      "langgraph-INVALID_CHAT_HISTORY"
+    ]
+  },
+  {
+    "id": "c23",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 12.024764042000243,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "langgraph-INVALID_CONCURRENT_GRAPH_UPDATE",
+      "langgraph-INVALID_GRAPH_NODE_RETURN_VALUE",
+      "langgraph-INVALID_CHAT_HISTORY"
+    ]
+  },
+  {
+    "id": "c24",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 10.809778542000004,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "langgraph-INVALID_GRAPH_NODE_RETURN_VALUE",
+      "langgraph-GRAPH_RECURSION_LIMIT",
+      "langgraph-INVALID_CHAT_HISTORY"
+    ]
+  },
+  {
+    "id": "c25",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 10.654805333999775,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "langgraph-INVALID_GRAPH_NODE_RETURN_VALUE",
+      "langgraph-INVALID_CHAT_HISTORY",
+      "SyntaxError"
+    ]
+  },
+  {
+    "id": "c26",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 11.3367807919999,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "langgraph-INVALID_CHAT_HISTORY",
+      "langgraph-MISSING_CHECKPOINTER",
+      "SyntaxError"
+    ]
+  },
+  {
+    "id": "c27",
+    "type_ok": true,
+    "hit": true,
+    "grounded": true,
+    "seconds": 14.188397625000107,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "langgraph-INVALID_CHAT_HISTORY",
+      "SyntaxError",
+      "ImportError"
+    ]
+  },
+  {
+    "id": "c28",
+    "type_ok": true,
+    "hit": true,
+    "grounded": false,
+    "seconds": 12.08545554200009,
+    "error": null,
+    "retries": 0,
+    "doc_ids": [
+      "langgraph-INVALID_CHAT_HISTORY",
+      "langgraph-MISSING_CHECKPOINTER",
+      "SyntaxError"
+    ]
+  }
+]
