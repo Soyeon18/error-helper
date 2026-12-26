@@ -46,7 +46,8 @@ API 없이 확인한 "전" 방식의 첫 검색 적중률은 이미 18/20이라,
 ## 트레이스 캡처
 
 1. `.env`에 `LANGSMITH_TRACING=true`와 키를 넣고 앱에서 에러를 하나 실행합니다.
-2. https://smith.langchain.com 의 `error-helper` 프로젝트를 엽니다.
+   계정 지역이 US가 아니면 `LANGSMITH_ENDPOINT`도 지정합니다(`.env.example` 참고). 지정하지 않으면 403이 납니다.
+2. https://smith.langchain.com (또는 가입한 지역 주소) 의 `error-helper` 프로젝트를 엽니다.
 3. `LangGraph` 실행을 열면 노드별 입출력과 시간, 그 아래 Claude 호출의 토큰 사용량이 보입니다. 이 화면을 캡처합니다.
 
 ## 테스트
