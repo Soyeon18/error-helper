@@ -13,7 +13,7 @@ def retriever() -> Retriever:
     return Retriever(load_corpus())
 
 
-st.title("Python 에러 해결 도우미")
+st.title("Python · LangGraph 에러 해결 도우미")
 log = st.text_area("에러 로그", height=220, placeholder="Traceback (most recent call last): ...")
 
 if st.button("해결하기", type="primary"):

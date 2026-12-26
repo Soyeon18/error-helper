@@ -1,4 +1,4 @@
-# Python 에러 해결 도우미
+# Python · LangGraph 에러 해결 도우미
 
 에러 로그를 붙여넣으면 원인, 해결책, 출처를 알려주는 LangGraph 멀티 에이전트입니다.
 
@@ -27,7 +27,7 @@ uv run streamlit run app.py
 
 ```bash
 uv run python -m eval.evaluate --limit 2   # 빠른 확인
-uv run python -m eval.evaluate             # 전체 20개, 결과는 eval/results/report.md
+uv run python -m eval.evaluate             # 전체 28개, 결과는 eval/results/report.md
 ```
 
 | 지표 | 정의 |
@@ -38,10 +38,11 @@ uv run python -m eval.evaluate             # 전체 20개, 결과는 eval/result
 | 평균 응답 시간 | 성공한 사례의 그래프 실행 시간 (4개 동시 실행) |
 
 개선 비교는 **로그 원문으로 검색**(전, 재시도 없음)과 **분석 에이전트가 만든 검색어로 검색**(후, 검증 실패 시 재검색)입니다.
-API 없이 확인한 "전" 방식의 첫 검색 적중률은 이미 18/20이라, 적중률의 개선 폭은 작을 수 있습니다.
+API 없이 확인한 "전" 방식의 첫 검색 적중률은 이미 26/28이라, 적중률의 개선 폭은 작을 수 있습니다.
 결과 표는 전체 평가를 실행하면 `eval/results/report.md`에 생깁니다.
 
-사례 20개와 해결 노트 10개는 직접 작성한 것이라, 실제 사용자 로그에 대한 성능을 대표하지는 않습니다.
+검색 문서는 파이썬 공식 예외 문서, LangGraph 공식 에러 문서 6개, 직접 쓴 해결 노트 10개입니다.
+평가 사례 28개(Python 20, LangGraph 8)와 해결 노트는 직접 작성한 것이라, 실제 사용자 로그에 대한 성능을 대표하지는 않습니다.
 
 ## 트레이스 캡처
 

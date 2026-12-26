@@ -32,7 +32,7 @@ def test_variant_aborts_when_every_case_fails():
 
 def test_cases_reference_existing_documents():
     cases, ids = load_cases(), {d.id for d in load_corpus()}
-    assert len(cases) == 20 and len({c["id"] for c in cases}) == 20
+    assert len(cases) == 28 and len({c["id"] for c in cases}) == 28
     assert all(c["expected_doc_ids"] and set(c["expected_doc_ids"]) <= ids for c in cases)
 
 
@@ -56,3 +56,14 @@ def test_hit_is_scored_on_first_search_not_on_retries():
 def test_report_shows_counts():
     s = {"type_accuracy": 0.9, "hit_rate": 0.9, "groundedness": 0.5, "avg_seconds": 1.0, "failures": 0}
     assert "90% (18/20)" in report(s, s, 20)
+
+
+def test_error_type_ignores_module_path():
+    def llm(system, user, schema):
+        if schema is Analysis:
+            return Analysis(error_type="langgraph.errors.GraphRecursionError", key_message="a", search_query="zzzz")
+        raise AssertionError("검색 결과가 없으면 더 호출하지 않는다")
+
+    case = {"id": "c", "log": "x", "error_type": "GraphRecursionError", "expected_doc_ids": ["x"]}
+    retriever = Retriever([Doc("a", "a", "mapping", "u")])
+    assert evaluate_case(case, retriever, True, llm=llm)["type_ok"]

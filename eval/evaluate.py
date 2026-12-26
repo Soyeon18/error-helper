@@ -44,7 +44,7 @@ def evaluate_case(case: dict, retriever, use_analyzed_query: bool, llm=call) -> 
     try:
         result = run(case["log"], retriever, llm=llm, use_analyzed_query=use_analyzed_query)
         row.update(
-            type_ok=result.analysis.error_type.strip() == case["error_type"],
+            type_ok=result.analysis.error_type.strip().split(".")[-1] == case["error_type"],
             # 재검색을 뺀 첫 검색만 채점해야 검색어 방식끼리 비교된다
             hit=bool({d.id for d in first_search(case["log"], result, retriever, use_analyzed_query)}
                      & set(case["expected_doc_ids"])),
