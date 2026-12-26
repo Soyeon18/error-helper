@@ -47,3 +47,15 @@ def test_blank_input_skips_llm():
 def test_no_documents():
     r = run("KeyError", Retriever([Doc("a", "a", "zzz", "u")]), llm=fake_llm(grounded=True))
     assert r.answer is None and r.message == "관련 문서를 찾지 못했어요"
+
+
+def test_empty_retry_search_keeps_previous_docs():
+    base = fake_llm(grounded=False)
+
+    def llm(system, user, schema):
+        out = base(system, user, schema)
+        return out.model_copy(update={"better_query": "zzzz"}) if schema is Verdict else out
+
+    r = run("KeyError: 'a'", RETRIEVER, llm=llm)
+    assert r.answer is not None and [d.id for d in r.docs] == ["KeyError"]
+    assert "근거 부족" in r.message

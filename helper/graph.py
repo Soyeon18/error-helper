@@ -44,7 +44,8 @@ def build(retriever: Retriever, llm, use_analyzed_query: bool):
             query = s["verdict"].better_query
         else:
             query = s["analysis"].search_query
-        return {"docs": retriever.search(query), "steps": ["search"]}
+        # 재검색 결과가 없으면 이전 문서를 유지한다
+        return {"docs": retriever.search(query) or s.get("docs", []), "steps": ["search"]}
 
     def write_node(s: State):
         return {"answer": write(s["log"], s["analysis"], s["docs"], llm=llm), "steps": ["write"]}
@@ -80,8 +81,7 @@ def run(log: str, retriever: Retriever, llm=call, use_analyzed_query: bool = Tru
     s = build(retriever, llm, use_analyzed_query).invoke({"log": log, "steps": []})
     seconds = time.perf_counter() - start
     grounded = "verdict" in s and s["verdict"].grounded
-    # 재검색 결과가 없으면 이전 답변의 출처가 사라지므로 답변도 내지 않는다
-    answer = s.get("answer") if s["docs"] else None
+    answer = s.get("answer")
     if answer is None:
         message = "관련 문서를 찾지 못했어요"
     elif not grounded:
