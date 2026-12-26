@@ -34,6 +34,10 @@ def judge(log, result, llm) -> bool:
     return llm(system, user, Judgement).grounded
 
 
+def first_search(log, result, retriever, use_analyzed_query):
+    return retriever.search(result.analysis.search_query if use_analyzed_query else tail(log))
+
+
 def evaluate_case(case: dict, retriever, use_analyzed_query: bool, llm=call) -> dict:
     row = {"id": case["id"], "type_ok": False, "hit": False, "grounded": False,
            "seconds": 0.0, "error": None}
@@ -41,7 +45,9 @@ def evaluate_case(case: dict, retriever, use_analyzed_query: bool, llm=call) -> 
         result = run(case["log"], retriever, llm=llm, use_analyzed_query=use_analyzed_query)
         row.update(
             type_ok=result.analysis.error_type.strip() == case["error_type"],
-            hit=bool({d.id for d in result.docs} & set(case["expected_doc_ids"])),
+            # 재검색을 뺀 첫 검색만 채점해야 검색어 방식끼리 비교된다
+            hit=bool({d.id for d in first_search(case["log"], result, retriever, use_analyzed_query)}
+                     & set(case["expected_doc_ids"])),
             seconds=result.seconds,
             retries=max(result.steps.count("search") - 1, 0),
             doc_ids=[d.id for d in result.docs],
@@ -77,16 +83,21 @@ def report(raw: dict, analyzed: dict, n: int) -> str:
     def row(label, key, fmt):
         return f"| {label} | {fmt.format(raw[key])} | {fmt.format(analyzed[key])} |"
 
+    def rate(label, key):
+        cells = [f"{s[key]:.0%} ({round(s[key] * n)}/{n})" for s in (raw, analyzed)]
+        return f"| {label} | {cells[0]} | {cells[1]} |"
+
     return "\n".join([
         f"# 평가 결과 (사례 {n}개)", "",
         "| 지표 | 개선 전: 로그 원문 검색 | 개선 후: 분석 에이전트 검색어 |",
         "|---|---|---|",
-        row("원인 분류 정확도", "type_accuracy", "{:.0%}"),
-        row("검색 적중률 (상위 3개)", "hit_rate", "{:.0%}"),
-        row("근거 충실도", "groundedness", "{:.0%}"),
+        rate("원인 분류 정확도", "type_accuracy"),
+        rate("첫 검색 적중률 (상위 3개)", "hit_rate"),
+        rate("근거 충실도", "groundedness"),
         row("평균 응답 시간", "avg_seconds", "{:.1f}초"),
         row("실패 건수", "failures", "{}"), "",
-        "원인 분류는 두 방식이 같은 분석 에이전트를 쓰므로 차이는 호출 편차예요.", "",
+        "원인 분류는 두 방식이 같은 분석 에이전트를 쓰므로 차이는 호출 편차예요.",
+        "개선 전 방식은 같은 검색이 반복되므로 재시도하지 않아, 시간 차이에는 재시도 비용도 들어 있어요.", "",
     ])
 
 

@@ -57,7 +57,8 @@ def build(retriever: Retriever, llm, use_analyzed_query: bool):
         return "write" if s["docs"] else END
 
     def after_verify(s: State):
-        if s["verdict"].grounded or s["steps"].count("search") > MAX_RETRIES:
+        # 로그 원문 검색은 재시도해도 같은 결과라 바로 끝낸다
+        if not use_analyzed_query or s["verdict"].grounded or s["steps"].count("search") > MAX_RETRIES:
             return END
         return "search"
 

@@ -59,3 +59,9 @@ def test_empty_retry_search_keeps_previous_docs():
     r = run("KeyError: 'a'", RETRIEVER, llm=llm)
     assert r.answer is not None and [d.id for d in r.docs] == ["KeyError"]
     assert "근거 부족" in r.message
+
+
+def test_raw_variant_does_not_retry_same_query():
+    r = run("TypeError: inappropriate type", RETRIEVER, llm=fake_llm(grounded=False),
+            use_analyzed_query=False)
+    assert r.steps.count("search") == 1

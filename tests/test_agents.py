@@ -45,5 +45,19 @@ def test_call_wraps_api_failure(monkeypatch):
         raise TypeError("Could not resolve authentication method")
 
     monkeypatch.setattr(llm, "_client", lambda: fake_client(boom))
-    with pytest.raises(llm.LLMError, match="authentication"):
+    with pytest.raises(llm.LLMError, match="API 키"):
         llm.call("s", "u", Analysis)
+
+
+@pytest.mark.parametrize("error, expected", [
+    (TypeError("Could not resolve authentication method"), "API 키"),
+    (ValueError("1 validation error for Analysis\n  Invalid JSON\n    url"), "1 validation error"),
+])
+def test_call_error_message_is_one_readable_line(monkeypatch, error, expected):
+    def boom(**kw):
+        raise error
+
+    monkeypatch.setattr(llm, "_client", lambda: fake_client(boom))
+    with pytest.raises(llm.LLMError) as e:
+        llm.call("s", "u", Analysis)
+    assert expected in str(e.value) and "\n" not in str(e.value)

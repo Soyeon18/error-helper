@@ -1,8 +1,9 @@
 import pytest
 
-from eval.evaluate import evaluate_case, load_cases, run_variant, summarize
+from eval.evaluate import Judgement, evaluate_case, load_cases, report, run_variant, summarize
+from helper.agents import Analysis, Answer, Verdict
 from helper.llm import LLMError
-from helper.retriever import load_corpus
+from helper.retriever import Doc, Retriever, load_corpus
 
 
 def test_summarize_counts_failures_as_misses():
@@ -33,3 +34,25 @@ def test_cases_reference_existing_documents():
     cases, ids = load_cases(), {d.id for d in load_corpus()}
     assert len(cases) == 20 and len({c["id"] for c in cases}) == 20
     assert all(c["expected_doc_ids"] and set(c["expected_doc_ids"]) <= ids for c in cases)
+
+
+def test_hit_is_scored_on_first_search_not_on_retries():
+    retriever = Retriever([Doc("KeyError", "KeyError", "mapping key", "u"),
+                           Doc("TypeError", "TypeError", "inappropriate type", "u")])
+
+    def llm(system, user, schema):
+        if schema is Analysis:
+            return Analysis(error_type="KeyError", key_message="a", search_query="KeyError")
+        if schema is Answer:
+            return Answer(cause="c", solution="s", source_ids=[])
+        if schema is Verdict:
+            return Verdict(grounded=False, feedback="f", better_query="TypeError")
+        return Judgement(grounded=False)
+
+    case = {"id": "c1", "log": "KeyError: 'a'", "error_type": "KeyError", "expected_doc_ids": ["KeyError"]}
+    assert evaluate_case(case, retriever, True, llm=llm)["hit"]
+
+
+def test_report_shows_counts():
+    s = {"type_accuracy": 0.9, "hit_rate": 0.9, "groundedness": 0.5, "avg_seconds": 1.0, "failures": 0}
+    assert "90% (18/20)" in report(s, s, 20)

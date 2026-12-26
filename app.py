@@ -3,6 +3,7 @@ import streamlit as st
 from helper.graph import run
 from helper.llm import LLMError
 from helper.retriever import Retriever, load_corpus
+from helper.ui import source_line
 
 STEP_NAMES = {"analyze": "분석", "search": "검색", "write": "작성", "verify": "검증"}
 
@@ -34,7 +35,7 @@ if st.button("해결하기", type="primary"):
         if sources:
             st.subheader("출처")
             for d in sources:
-                st.markdown(f"- [{d.title}]({d.url})")
+                st.markdown(source_line(d))
     if result.steps:
         path = " → ".join(STEP_NAMES[s] for s in result.steps)
         st.caption(f"거친 단계: {path} · 걸린 시간: {result.seconds:.1f}초")

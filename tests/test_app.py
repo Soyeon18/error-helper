@@ -20,4 +20,12 @@ def test_llm_error_shows_one_line(monkeypatch):
 
     monkeypatch.setattr(llm, "_client", boom)
     at = submit("KeyError: 'a'")
-    assert "no credentials" in at.error[0].value and not at.exception
+    assert "no credentials" in at.error[0].value and "\n" not in at.error[0].value and not at.exception
+
+
+def test_note_source_is_labelled_as_own_note():
+    from helper.retriever import Doc
+    from helper.ui import source_line
+
+    assert "직접 정리한 해결 노트" in source_line(Doc("note-key-error", "KeyError", "t", "u"))
+    assert source_line(Doc("KeyError", "KeyError", "t", "u")) == "- [KeyError](u)"
