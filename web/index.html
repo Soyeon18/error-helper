@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에러 해결 도우미</title>
+<style>
+:root { --accent:#5b4bea; --bg:#f6f6fb; --card:#fff; --text:#1f2030; --muted:#6b6d80; --line:#e4e4ef; }
+@media (prefers-color-scheme: dark) { :root { --bg:#13141c; --card:#1c1e29; --text:#ececf4; --muted:#9a9cb0; --line:#2e3040; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif; line-height:1.6; }
+main { max-width:860px; margin:0 auto; padding:32px 16px 64px; }
+.hero { background:linear-gradient(135deg,#4f46e5,#7c3aed); border-radius:18px; padding:28px 32px; color:#fff; }
+.hero h1 { margin:0; font-size:1.8rem; }
+.hero p { margin:8px 0 16px; opacity:.9; }
+.hero span { display:inline-block; background:rgba(255,255,255,.18); border-radius:999px; padding:4px 12px; margin:0 6px 4px 0; font-size:.82rem; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 20px; margin-top:16px; }
+label { display:block; font-weight:600; font-size:.9rem; margin-bottom:6px; }
+textarea, input { width:100%; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:12px; }
+textarea { height:190px; resize:vertical; font:.85rem ui-monospace,SFMono-Regular,Menlo,monospace; margin-bottom:12px; }
+input { margin-bottom:12px; }
+#solve { width:100%; border:0; border-radius:10px; background:var(--accent); color:#fff; padding:13px; font-size:1rem; font-weight:600; cursor:pointer; }
+#solve:disabled { opacity:.6; cursor:wait; }
+.hint { color:var(--muted); font-size:.85rem; margin:16px 0 8px; }
+.examples { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:8px; }
+.examples button { text-align:left; white-space:pre-line; background:var(--bg); color:var(--text); border:1px solid var(--line); border-radius:10px; padding:10px 14px; cursor:pointer; font-size:.85rem; }
+.examples button:hover { border-color:var(--accent); }
+.stats { display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; }
+.stats small { color:var(--muted); } .stats b { display:block; font-size:1.25rem; overflow-wrap:anywhere; }
+h2 { font-size:1.05rem; margin:0 0 8px; }
+.body { white-space:pre-wrap; overflow-wrap:anywhere; }
+code { background:var(--bg); border:1px solid var(--line); border-radius:5px; padding:0 4px; font-size:.85em; }
+.notice { border-color:#d9a406; }
+a { color:var(--accent); }
+[hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <div class="hero">
+    <h1>🩺 Python · LangGraph 에러 해결 도우미</h1>
+    <p>에러 로그를 붙여넣으면 에이전트들이 원인과 해결책을 문서에서 찾아드려요.</p>
+    <span>🔍 분석</span><span>📚 검색</span><span>✍️ 작성</span><span>✅ 검증</span>
+  </div>
+  <form class="card" id="form">
+    <label for="log">에러 로그</label>
+    <textarea id="log" maxlength="20000" placeholder="Traceback (most recent call last): ..."></textarea>
+    <label for="password">비밀번호</label>
+    <input id="password" type="password" autocomplete="current-password">
+    <button id="solve">해결하기</button>
+    <div class="hint">예시를 눌러 입력창을 채워보세요</div>
+    <div class="examples" id="examples"></div>
+  </form>
+  <div id="result"></div>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+const STEPS = { analyze: "🔍 분석", search: "📚 검색", write: "✍️ 작성", verify: "✅ 검증" };
+
+// 모델 출력은 HTML로 해석하지 않고 글자로만 넣는다
+function el(tag, text, cls) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (cls) node.className = cls;
+  return node;
+}
+function rich(text) {
+  const node = el("div", "", "body");
+  text.replace(/\*\*/g, "").split("`").forEach((part, i) => node.append(i % 2 ? el("code", part) : part));
+  return node;
+}
+function card(title, ...children) {
+  const node = el("section", "", "card");
+  if (title) node.append(el("h2", title));
+  node.append(...children);
+  return node;
+}
+function notice(text) {
+  const node = card("", el("div", "⚠️ " + text));
+  node.classList.add("notice");
+  return node;
+}
+function show(r) {
+  const out = [];
+  if (r.message) out.push(notice(r.message));
+  if (r.cause) {
+    const stats = el("div", "", "stats");
+    for (const [k, v] of [["에러 종류", r.error_type], ["근거 검증", r.grounded ? "통과" : "부족"], ["걸린 시간", r.seconds + "초"]]) {
+      const box = el("div");
+      box.append(el("small", k), el("b", v));
+      stats.append(box);
+    }
+    out.push(card("", stats), card("🔎 원인", rich(r.cause)), card("🛠️ 해결책", rich(r.solution)));
+  }
+  if (r.sources.length) {
+    const list = el("ul");
+    for (const s of r.sources) {
+      const item = el("li"), link = el("a", s.is_note ? "관련 공식 문서" : s.title);
+      link.href = s.url; link.target = "_blank"; link.rel = "noopener";
+      if (s.is_note) item.append(s.title + ": 직접 정리한 해결 노트 (", link, ")");
+      else item.append(link);
+      list.append(item);
+    }
+    out.push(card("📎 출처", list));
+  }
+  if (r.steps.length) out.push(el("p", "거친 단계: " + r.steps.map((s) => STEPS[s]).join(" → "), "hint"));
+  $("result").replaceChildren(...out);
+}
+
+fetch("/api/examples").then((r) => r.json()).then((examples) => {
+  for (const e of examples) {
+    const button = el("button", e.label);
+    button.type = "button";
+    button.onclick = () => { $("log").value = e.log; };
+    $("examples").append(button);
+  }
+});
+
+$("form").onsubmit = async (event) => {
+  event.preventDefault();
+  $("solve").disabled = true;
+  $("solve").textContent = "에이전트가 살펴보는 중...";
+  $("result").replaceChildren();
+  try {
+    const res = await fetch("/api/solve", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ log: $("log").value, password: $("password").value }),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(typeof data.detail === "string" ? data.detail : "서버 오류 (" + res.status + ")");
+    show(data);
+  } catch (e) {
+    $("result").replaceChildren(notice(e.message));
+  }
+  $("solve").disabled = false;
+  $("solve").textContent = "해결하기";
+};
+</script>
+</body>
+</html>

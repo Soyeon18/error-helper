@@ -1,77 +1,82 @@
-import streamlit as st
+"""웹 서버. 로컬: uv run uvicorn app:app --port 8501, 배포: Vercel."""
+import hmac
+import os
+import time
+from functools import lru_cache
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from langchain_core.tracers.langchain import wait_for_all_tracers
+from langsmith.run_trees import get_cached_client
+from pydantic import BaseModel
 
 from helper.graph import run
 from helper.llm import LLMError
 from helper.retriever import Retriever, load_corpus
-from helper.ui import EXAMPLES, source_line
+from helper.ui import EXAMPLES, source_info
 
-STEP_NAMES = {"analyze": "🔍 분석", "search": "📚 검색", "write": "✍️ 작성", "verify": "✅ 검증"}
-PLACEHOLDER = "Traceback (most recent call last): ..."
+ROOT = Path(__file__).parent
+MAX_REQUEST_CHARS = 20000
+WRONG_PASSWORD_DELAY = 1.0  # 비밀번호 대입을 느리게 만든다
 
-st.set_page_config(page_title="에러 해결 도우미", page_icon="🩺", layout="centered")
-st.markdown("""
-<style>
-.block-container {max-width: 860px; padding-top: 2.5rem;}
-.hero {background: linear-gradient(135deg, #4f46e5, #7c3aed); border-radius: 18px;
-       padding: 28px 32px; margin-bottom: 20px; color: #fff;}
-.hero h1 {color: #fff; font-size: 1.9rem; margin: 0; padding: 0;}
-.hero p {margin: 8px 0 16px; opacity: .9;}
-.hero span {display: inline-block; background: rgba(255,255,255,.18); border-radius: 999px;
-            padding: 4px 12px; margin-right: 6px; font-size: .82rem;}
-textarea {font-family: ui-monospace, SFMono-Regular, Menlo, monospace !important; font-size: .85rem !important;}
-</style>
-<div class="hero">
-  <h1>🩺 Python · LangGraph 에러 해결 도우미</h1>
-  <p>에러 로그를 붙여넣으면 에이전트들이 원인과 해결책을 문서에서 찾아드려요.</p>
-  <span>🔍 분석</span><span>📚 검색</span><span>✍️ 작성</span><span>✅ 검증</span>
-</div>
-""", unsafe_allow_html=True)
+app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 
 
-@st.cache_resource
+class SolveRequest(BaseModel):
+    log: str
+    password: str = ""
+
+
+@lru_cache(maxsize=1)
 def retriever() -> Retriever:
-    return Retriever(load_corpus())
+    return Retriever(load_corpus(str(ROOT / "data" / "corpus.jsonl")))
 
 
-def use_example(text: str) -> None:
-    st.session_state["log"] = text
+def check_password(given: str) -> None:
+    expected = os.environ.get("APP_PASSWORD", "")
+    if not expected:  # 설정이 없으면 열어두지 않고 닫는다
+        raise HTTPException(503, "서버에 APP_PASSWORD 가 설정되지 않았어요")
+    if not hmac.compare_digest(given.encode(), expected.encode()):
+        time.sleep(WRONG_PASSWORD_DELAY)
+        raise HTTPException(401, "비밀번호가 맞지 않아요")
 
 
-log = st.text_area("에러 로그", key="log", height=200, placeholder=PLACEHOLDER)
-clicked = st.button("해결하기", type="primary", use_container_width=True)
+def flush_traces() -> None:
+    # 서버리스는 응답 뒤에 멈출 수 있어, 트레이스를 먼저 보낸다
+    wait_for_all_tracers()
+    get_cached_client().flush()
 
-st.caption("예시를 눌러 입력창을 채워보세요")
-columns = st.columns(2)
-for i, (label, text) in enumerate(EXAMPLES):
-    columns[i % 2].button(label, key=f"example-{i}", on_click=use_example, args=(text,),
-                          use_container_width=True)
 
-if clicked:
+@app.get("/")
+def index():
+    return FileResponse(ROOT / "web" / "index.html")
+
+
+@app.get("/api/examples")
+def examples():
+    return [{"label": label, "log": log} for label, log in EXAMPLES]
+
+
+@app.post("/api/solve")
+def solve(req: SolveRequest):
+    check_password(req.password)
+    if len(req.log) > MAX_REQUEST_CHARS:
+        raise HTTPException(413, f"로그는 {MAX_REQUEST_CHARS}자까지 보낼 수 있어요")
     try:
-        with st.spinner("에이전트가 살펴보는 중..."):
-            result = run(log, retriever())
+        result = run(req.log, retriever())
     except LLMError as e:
-        st.error(str(e))
-        st.stop()
-
-    st.divider()
-    if result.message:
-        st.warning(result.message)
-    if result.answer:
-        kind, check, seconds = st.columns([2, 1, 1])
-        kind.metric("에러 종류", result.analysis.error_type.split(".")[-1])
-        check.metric("근거 검증", "통과" if result.grounded else "부족")
-        seconds.metric("걸린 시간", f"{result.seconds:.1f}초")
-        with st.container(border=True):
-            st.subheader("🔎 원인")
-            st.markdown(result.answer.cause)
-        with st.container(border=True):
-            st.subheader("🛠️ 해결책")
-            st.markdown(result.answer.solution)
-        sources = [d for d in result.docs if d.id in result.answer.source_ids]
-        if sources:
-            with st.expander(f"📎 출처 {len(sources)}건", expanded=True):
-                for d in sources:
-                    st.markdown(source_line(d))
-    if result.steps:
-        st.caption("거친 단계: " + " → ".join(STEP_NAMES[s] for s in result.steps))
+        raise HTTPException(502, str(e))
+    finally:
+        flush_traces()
+    answer = result.answer
+    return {
+        "message": result.message,
+        "error_type": result.analysis.error_type.split(".")[-1] if result.analysis else None,
+        "cause": answer.cause if answer else None,
+        "solution": answer.solution if answer else None,
+        "sources": [source_info(d) for d in result.docs if answer and d.id in answer.source_ids],
+        "grounded": result.grounded,
+        "steps": result.steps,
+        "seconds": round(result.seconds, 1),
+    }

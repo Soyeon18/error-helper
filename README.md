@@ -18,10 +18,16 @@ flowchart LR
 uv sync
 cp .env.example .env        # LANGSMITH_API_KEY 입력
 ant auth login              # 또는 .env 에 ANTHROPIC_API_KEY 입력
-uv run streamlit run app.py
+# .env 의 APP_PASSWORD 에 원하는 비밀번호 입력
+uv run uvicorn app:app --port 8501
 ```
 
 `ant` CLI 설치: https://platform.claude.com/docs/en/cli-sdks-libraries/cli/quickstart
+
+## 배포 (Vercel)
+
+`app.py`의 FastAPI 앱이 그대로 배포됩니다. 환경 변수 `ANTHROPIC_API_KEY`, `APP_PASSWORD`, `LANGSMITH_*`를 등록한 뒤 `npx vercel deploy --prod`를 실행합니다.
+`APP_PASSWORD`가 없으면 실행이 막힙니다. 배포 서버에서는 `ant auth login`을 쓸 수 없어 API 키가 필요합니다.
 
 ## 평가
 
