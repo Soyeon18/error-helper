@@ -1,0 +1,12 @@
+[project]
+name = "error-helper"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = ["langgraph", "anthropic", "langsmith", "rank-bm25", "streamlit", "python-dotenv", "pydantic"]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
