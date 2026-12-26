@@ -2,6 +2,8 @@
 
 에러 로그를 붙여넣으면 원인, 해결책, 출처를 알려주는 LangGraph 멀티 에이전트입니다.
 
+**배포 주소:** https://error-helper.vercel.app (실행하려면 비밀번호가 필요합니다)
+
 ```mermaid
 flowchart LR
   A[분석] --> B[검색] --> C[작성] --> D{검증}
