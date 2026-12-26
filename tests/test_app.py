@@ -29,3 +29,13 @@ def test_note_source_is_labelled_as_own_note():
 
     assert "직접 정리한 해결 노트" in source_line(Doc("note-key-error", "KeyError", "t", "u"))
     assert source_line(Doc("KeyError", "KeyError", "t", "u")) == "- [KeyError](u)"
+
+
+def test_clicking_example_fills_log_without_calling_llm(monkeypatch):
+    from helper.ui import EXAMPLES
+
+    monkeypatch.setattr(llm, "_client", lambda: (_ for _ in ()).throw(AssertionError("호출 금지")))
+    at = AppTest.from_file("../app.py", default_timeout=30).run()
+    at.button(key="example-0").click().run()
+    assert at.text_area[0].value == EXAMPLES[0][1]
+    assert not at.error and not at.exception
