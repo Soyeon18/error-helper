@@ -39,3 +39,13 @@ def test_clicking_example_fills_log_without_calling_llm(monkeypatch):
     at.button(key="example-0").click().run()
     assert at.text_area[0].value == EXAMPLES[0][1]
     assert not at.error and not at.exception
+
+
+def test_example_labels_show_exception_name_and_korean():
+    import re
+
+    from helper.ui import EXAMPLES
+
+    for label, log in EXAMPLES:
+        name = log.splitlines()[-1].split(":")[0].split(".")[-1]
+        assert name in label and re.search("[가-힣]", label)

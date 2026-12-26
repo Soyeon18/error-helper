@@ -41,9 +41,9 @@ log = st.text_area("에러 로그", key="log", height=200, placeholder=PLACEHOLD
 clicked = st.button("해결하기", type="primary", use_container_width=True)
 
 st.caption("예시를 눌러 입력창을 채워보세요")
-columns = st.columns(4)
+columns = st.columns(2)
 for i, (label, text) in enumerate(EXAMPLES):
-    columns[i % 4].button(label, key=f"example-{i}", on_click=use_example, args=(text,),
+    columns[i % 2].button(label, key=f"example-{i}", on_click=use_example, args=(text,),
                           use_container_width=True)
 
 if clicked:
